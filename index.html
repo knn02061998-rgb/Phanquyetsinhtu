@@ -58,9 +58,9 @@ button.alt{background:#2f4a42}button.on{background:#ffd867;color:#22140a}
 .pj.zoomin{animation:phong 1.1s ease-out}@keyframes phong{0%{transform:scale(.2);opacity:0}55%{transform:scale(1.5);opacity:1}100%{transform:scale(1)}}@keyframes hien{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){.gioi,.pj.zoomin{animation:none}}
 button{min-height:50px;font-size:17px;padding:10px 18px;border-radius:10px}
-#ov{justify-content:safe center;overflow-y:auto;background:linear-gradient(#0d1c18cc,#0d1c18cc),url(./assets/anh/nen.png) center/cover,#0d1c18}
+#ov{justify-content:safe center;overflow-y:auto;background:linear-gradient(#0d1c18cc,#0d1c18cc),var(--bg,linear-gradient(#0000,#0000)) center/cover,#0d1c18}
 #ov>button{min-width:260px}.die .v button{min-height:38px;width:36px}.die{width:140px}
-#st{background:url(./assets/anh/nen.png) center/cover,radial-gradient(circle,#24604d,#10251f 75%)}
+#st{background:var(--bg,linear-gradient(#0000,#0000)) center/cover,radial-gradient(circle,#24604d,#10251f 75%)}
 .card{position:relative}.bgart{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.25;pointer-events:none}
 .tag{position:relative;border-radius:4px;padding:0 4px;font-weight:700;color:#111}
 #tools{position:absolute;left:6px;right:6px;bottom:6px;display:flex;justify-content:space-between;pointer-events:none;z-index:4}#tools button{pointer-events:auto;font-size:14px;padding:8px 10px}
@@ -81,6 +81,9 @@ html,body{overflow:hidden;overscroll-behavior:none}#fit{flex:none;box-shadow:0 0
 .pk .die{width:190px;gap:5px;padding:8px;cursor:pointer;font-size:14px}.pk .die .v{gap:6px}.pk .die .v button{width:52px;min-height:44px;padding:0}
 .pk .go{width:100%;min-height:58px;font-size:20px;flex:none}
 #msg button{width:100%;padding:8px 4px}
+#adm{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px}.it{border:1px solid #3d665a;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;flex:none}
+.it small{color:#9fc7ba;overflow-wrap:anywhere}.pick-file{display:block;background:#d8a83c;color:#22140a;font-weight:700;border-radius:10px;padding:12px;text-align:center;cursor:pointer;font-size:14px}.pick-file input{display:none}
+#lib .it button{min-height:42px;font-size:14px}
 </style></head><body>
 <div id="fit"><div id="st"><div id="seats"></div><div id="center"></div><div id="deck" class="card back"></div><div id="msg"></div><div id="ov"></div><div id="tools"><button class="alt" onclick="library()">📖 Kho bài</button><button id="snd" class="alt" onclick="toggleSound()">🔊 Bật</button></div><div id="lib" hidden></div><div id="zoom" hidden onclick="if(event.target==this)this.hidden=true"></div></div></div>
 <script>
@@ -104,7 +107,12 @@ CARDS.push(
 {n:"Quỷ Dơi Địa Ngục",f:5,c:0,dm:[1,5,1,1,1,2]});
 const slug=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[đĐ]/g,"d").toLowerCase().replace(/[^a-z0-9]+/g,"-");
 const IMG="./assets/anh/",SND="./assets/nhac/";
-const art=(c,k)=>`<img class="${k}" src="${IMG+slug(c.n)}.png" alt="" onerror="this.remove()">`;
+/* Tự tìm tệp: 1) tệp tải lên  2) đường dẫn đặt ở Quản trị  3) ./assets/... */
+const EXT={anh:["png","jpg","jpeg","webp"],nhac:["mp3","ogg","wav","m4a"]},UP={},R={};
+let PATHS={};try{PATHS=JSON.parse(localStorage.pqPaths||"{}")}catch(e){}
+const cands=k=>[UP[k],PATHS[k],...EXT[k.split("/")[0]].map(e=>`./assets/${k}.${e}`)].filter(Boolean);
+function nx(el){const u=cands(el.dataset.k)[++el.dataset.n];u?el.src=u:el.remove()}
+const art=(c,k)=>{const key="anh/"+slug(c.n);return`<img class="${k}" data-k="${key}" data-n="0" src="${cands(key)[0].replace(/"/g,"&quot;")}" alt="" onerror="nx(this)">`};
 const $=id=>document.getElementById(id),shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 let S,mode,me=0,cur,db=null,ref=null,unsub=null,code="",timer,last="";
 let uid;try{uid=localStorage.uid}catch(e){}
@@ -120,12 +128,12 @@ let loc=-1,q="";
 function library(){const L=$("lib");L.hidden=false;L.innerHTML=`<div class="row"><h2>Kho bài (${CARDS.length})</h2><button onclick="$('lib').hidden=true">Đóng</button></div><input placeholder="Tìm tên lá bài" value="${q.replace(/"/g,"&quot;")}" oninput="q=this.value;list()"><div class="row">${["Tất cả",...F].map((f,k)=>`<button class="chip" style="background:${k?COL[k-1]:"#eee"};${loc==k-1?"outline:3px solid #fff":""}" onclick="loc=${k-1};library()">${f}</button>`).join("")}</div><div id="grid"></div>`;list()}
 function list(){$("grid").innerHTML=CARDS.map((c,i)=>(loc<0||c.f==loc)&&slug(c.n).includes(slug(q))?card(i,"xl pick",`onclick="zoom(${i})"`):"").join("")||"<p>Không có lá nào khớp. Thử tên khác hoặc chọn Tất cả.</p>"}
 /* Âm thanh */
-const bg=new Audio(SND+"nen.mp3"),ct=new Audio(SND+"cao-trao.mp3");bg.loop=ct.loop=true;bg.volume=.5;
+const bg=new Audio(),ct=new Audio();bg.loop=ct.loop=true;bg.volume=.5;
 let mute=false,lastHit="",ac;
 function music(){const live=S&&S.phase!="lobby"&&S.phase!="over"?S.P.filter(p=>p.hp>0):[];
-const hot=live.length==2&&live.some(p=>p.hp<=3),want=mute?null:hot?ct:bg;[bg,ct].forEach(a=>{if(a!=want)a.pause()});if(want&&want.paused)want.play().catch(()=>{})}
+const hot=live.length==2&&live.some(p=>p.hp<=3),want=mute?null:hot?ct:bg;[bg,ct].forEach(a=>{if(a!=want)a.pause()});if(want&&want.getAttribute("src")&&want.paused)want.play().catch(()=>{})}
 function beep(){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type="sawtooth";o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(40,t+.35);g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.4)}catch(e){}}
-function sfx(){const h=S.hit,k=h?[S.center,h.i,h.x,S.P[h.i].hp].join():"";if(k&&k!=lastHit&&!mute){const play=u=>new Audio(SND+u+".mp3").play();play(slug(CARDS[S.center].n)).catch(()=>play("tan-cong")).catch(beep)}lastHit=k}
+function sfx(){const h=S.hit,k=h?[S.center,h.i,h.x,S.P[h.i].hp].join():"";if(k&&k!=lastHit&&!mute){const u=R["nhac/"+slug(CARDS[S.center].n)]||R["nhac/tan-cong"];u?new Audio(u).play().catch(beep):beep()}lastHit=k}
 function toggleSound(){mute=!mute;$("snd").textContent=mute?"🔇 Tắt":"🔊 Bật";music()}
 addEventListener("pointerdown",()=>music());
 const ids=()=>shuf(CARDS.map((_,i)=>i)),rnd=n=>Math.random()*n|0;
@@ -137,7 +145,7 @@ const over=(h,extra="")=>{$("ov").hidden=false;$("ov").innerHTML=h+extra};
 const home='<button class="alt" onclick="menu()">Về menu</button>';
 
 function menu(){clearTimeout(timer);if(unsub)unsub();unsub=ref=null;S=null;last="";music();
-over(`<h1>Phán Quyết<br>Sinh Tử</h1><p>Chọn chế độ chơi.</p><button onclick="count('solo')">Đấu với máy</button><button onclick="online()">Chơi online</button><button class="alt" onclick="count('local')">Chung một máy</button><button class="alt" onclick="library()">Kho bài</button>`)}
+over(`<h1>Phán Quyết<br>Sinh Tử</h1><p>Chọn chế độ chơi.</p><button onclick="count('solo')">Đấu với máy</button><button onclick="online()">Chơi online</button><button class="alt" onclick="count('local')">Chung một máy</button><button class="alt" onclick="library()">Kho bài</button><button class="alt" onclick="admin()">Quản trị tệp</button>`)}
 function count(m){over(`<p>Tổng số người chơi${m=="solo"?" (gồm bạn và máy)":""}</p><div class="row">${[2,3,4,5,6].map(n=>`<button onclick="start('${m}',${n})">${n}</button>`).join("")}</div>`,home)}
 function start(m,n){ct.currentTime=0;mode=m;me=0;newGame([...Array(n)].map((_,i)=>({bot:m=="solo"&&i>0})));commit()}
 function newGame(list){const n=list.length;S={deck:ids(),disc:[],judge:rnd(n),center:null,phase:"start",q:[],hit:null};S.P=list.map(p=>({...p,hp:6,put:null,hand:[draw(),draw()]}))}
@@ -193,5 +201,24 @@ function reveal(){S.phase="aim";S.hit=null;commit()}
 function hit(i){const p=S.P[i],f=CARDS[p.put.card].f,x=CARDS[S.center].dm[f];p.put.up=true;p.hp=Math.max(0,p.hp-x);S.hit={i,f,x};S.phase=S.P.filter(p=>p.hp>0).length<2?"over":"end";commit()}
 function next(){S.P.forEach(p=>{if(p.put){S.disc.push(p.put.card);p.put=null}});S.disc.push(S.center);S.center=null;S.hit=null;do S.judge=(S.judge+1)%S.P.length;while(S.P[S.judge].hp<=0);S.phase="start";commit()}
 function fit(){const s=Math.min(document.body.clientWidth/450,document.body.clientHeight/800);$("st").style.transform=`scale(${s})`;$("fit").style.width=450*s+"px";$("fit").style.height=800*s+"px"}
+/* Quản trị tệp */
+const ITEMS=[["anh/nen","Ảnh nền"],["nhac/nen","Nhạc nền"],["nhac/cao-trao","Nhạc cao trào"],["nhac/tan-cong","Âm tấn công chung"],...CARDS.flatMap(c=>[["anh/"+slug(c.n),"Ảnh: "+c.n],["nhac/"+slug(c.n),"Âm đánh: "+c.n]])];
+const probe=(k,u)=>new Promise(ok=>{const m=k[0]=="a"?new Image():new Audio(),done=v=>{clearTimeout(t);ok(v)},t=setTimeout(done,4000,false);m[k[0]=="a"?"onload":"onloadedmetadata"]=()=>done(true);m.onerror=()=>done(false);m.src=u});
+async function resolve(k){let f=null;for(const u of cands(k))if(await probe(k,u)){f=u;break}R[k]=f;
+const el={"nhac/nen":bg,"nhac/cao-trao":ct}[k];if(el){el.pause();f?el.src=f:el.removeAttribute("src");music()}
+if(k=="anh/nen")f?$("st").parentNode.style.setProperty("--bg",`url("${new URL(f,location.href).href}")`):$("st").parentNode.style.removeProperty("--bg")}
+const idb=new Promise((ok,no)=>{const r=indexedDB.open("pq-tep",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>ok(r.result);r.onerror=no});
+const tx=(mode,fn)=>idb.then(d=>new Promise((ok,no)=>{const t=d.transaction("f",mode),r=fn(t.objectStore("f"));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=no}));
+function setUp(k,blob){if(UP[k])URL.revokeObjectURL(UP[k]);blob?UP[k]=URL.createObjectURL(blob):delete UP[k]}
+let note="",test;
+async function upload(k,file){if(!file)return;setUp(k,file);try{await tx("readwrite",o=>o.put(file,k));note="Đã lưu tệp."}catch(e){note="Trình duyệt không lưu được tệp, tệp chỉ dùng đến khi tải lại trang."}await resolve(k);if(R[k]!=UP[k])note="Tệp này không mở được. Hãy thử tệp mp3 hoặc png khác.";admin()}
+async function bulk(files){let ok=0;const miss=[];for(const f of files){const t=f.type.startsWith("image")?"anh/":"nhac/",k=t+slug(f.name.replace(/\.[^.]+$/,""));if(ITEMS.some(x=>x[0]==k)){await upload(k,f);ok++}else miss.push(f.name)}note=`Đã nhận ${ok} tệp.`+(miss.length?` Không khớp tên: ${miss.join(", ")}`:"");admin()}
+async function removeUp(k){setUp(k);try{await tx("readwrite",o=>o.delete(k))}catch(e){}await resolve(k);note="Đã xóa tệp tải lên.";admin()}
+async function setPath(k,v){v=v.trim();v?PATHS[k]=v:delete PATHS[k];try{localStorage.pqPaths=JSON.stringify(PATHS)}catch(e){}await resolve(k);note=v&&R[k]!=v&&!UP[k]?"Không mở được đường dẫn này.":"Đã lưu đường dẫn.";admin()}
+function preview(k){if(test)test.pause();if(!R[k])return;if(k[0]=="a"){$("zoom").innerHTML=`<div class="view"><img style="max-width:100%;max-height:640px"><button onclick="$('zoom').hidden=true">Đóng</button></div>`;$("zoom").querySelector("img").src=R[k];$("zoom").hidden=false}else{test=new Audio(R[k]);test.play().catch(()=>{})}}
+function admin(){const L=$("lib"),old=$("adm")?.scrollTop||0,esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");L.hidden=false;
+L.innerHTML=`<div class="row"><h2>Quản trị tệp</h2><button onclick="if(test)test.pause();$('lib').hidden=true">Đóng</button></div><label class="pick-file">Tải nhiều tệp (tự ghép theo tên)<input type="file" multiple accept="image/*,audio/*" onchange="bulk([...this.files])"></label><small>${esc(note)}</small><div id="adm">${ITEMS.map(([k,t])=>`<div class="it"><b>${t}</b><small>${UP[k]?"Đang dùng tệp tải lên":!R[k]?"Chưa tìm thấy tệp":R[k]==PATHS[k]?"Đang dùng đường dẫn riêng":"Đang dùng "+R[k]}</small><input value="${esc(PATHS[k]||"")}" placeholder="./assets/${k}.${EXT[k.split("/")[0]][0]}" onchange="setPath('${k}',this.value)"><div class="row"><label class="pick-file">Tải tệp<input type="file" accept="${k[0]=="a"?"image":"audio"}/*" onchange="upload('${k}',this.files[0])"></label><button class="alt" onclick="preview('${k}')" ${R[k]?"":"disabled"}>${k[0]=="a"?"Xem":"Nghe"}</button><button class="alt" onclick="removeUp('${k}')" ${UP[k]?"":"disabled"}>Xóa tệp</button></div></div>`).join("")}</div>`;$("adm").scrollTop=old}
+(async()=>{try{const keys=await tx("readonly",o=>o.getAllKeys());for(const k of keys)setUp(k,await tx("readonly",o=>o.get(k)))}catch(e){}for(const [k] of ITEMS)if(k[0]=="n"||k=="anh/nen")await resolve(k);
+for(const [k] of ITEMS)if(k.startsWith("anh/")&&k!="anh/nen")await resolve(k)})();
 onresize=fit;window.visualViewport?.addEventListener("resize",fit);fit();menu();
 </script></body></html>
