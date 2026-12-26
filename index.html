@@ -61,7 +61,7 @@ button{min-height:50px;font-size:17px;padding:10px 18px;border-radius:10px}
 #ov{justify-content:safe center;overflow-y:auto;background:linear-gradient(#0d1c18cc,#0d1c18cc),var(--bg,linear-gradient(#0000,#0000)) center/cover,#0d1c18}
 #ov>button{min-width:260px}.die .v button{min-height:38px;width:36px}.die{width:140px}
 #st{background:var(--bg,linear-gradient(#0000,#0000)) center/cover,radial-gradient(circle,#24604d,#10251f 75%)}
-.card{position:relative}.bgart{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.25;pointer-events:none}
+.card{position:relative}.card{isolation:isolate}.bgart{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;border-radius:3px;background:#2a2036;pointer-events:none}
 .tag{position:relative;border-radius:4px;padding:0 4px;font-weight:700;color:#111}
 #tools{position:absolute;left:6px;right:6px;bottom:6px;display:flex;justify-content:space-between;pointer-events:none;z-index:4}#tools button{pointer-events:auto;font-size:14px;padding:8px 10px}
 #ov:not([hidden])~#tools{display:none}
