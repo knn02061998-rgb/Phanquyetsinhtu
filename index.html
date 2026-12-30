@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Phán Quyết Sinh Tử</title>
+<meta name="claude:search" content="Game thẻ bài board game cho 2 đến 6 người đấu với máy, chơi online theo mã phòng hoặc chung một máy, màn hình dọc 9:16. Người chơi đặt thẻ và xí ngầu, người phán quyết lật lá sân để tấn công, ai sống cuối cùng thắng.">
+<style>
+:root{box-sizing:border-box;color-scheme:dark;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:#171020;color:#f1e6cc;font:12px/1.3 system-ui,sans-serif;overflow:hidden;display:flex;justify-content:center;align-items:center}
+#fit{position:relative}
+#st{width:450px;height:800px;position:absolute;top:0;left:0;transform-origin:0 0;background:radial-gradient(circle,#3b2450,#1d1228 70%);overflow:hidden}
+button{font:inherit;font-weight:700;border:0;border-radius:6px;padding:8px 14px;background:#d8a83c;color:#22140a;cursor:pointer}
+button.alt{background:#4a355f;color:#f1e6cc}button.on{background:#f1e6cc;color:#22140a}
+button:disabled{opacity:.4}
+.seat{position:absolute;width:176px;height:168px;padding:6px;border:2px solid #5b4570;border-radius:10px;text-align:center}
+.seat.rot{transform:rotate(180deg)}.seat.tg{border-color:#ff5d4d;box-shadow:0 0 14px #ff5d4d;cursor:pointer}.seat.dead{opacity:.3}
+.hp{display:flex;gap:2px;margin:3px 0}.hp i{flex:1;height:8px;background:#3a2b47}.hp i.f{background:#d9413c}
+.row{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap}
+.card{width:56px;height:86px;border-radius:5px;background:#f1e6cc;color:#23162d;border:2px solid #d8a83c;padding:2px;text-align:center;font-size:7px;line-height:1.2;overflow:hidden;flex:none;font-family:Georgia,serif}
+.card.back{background:repeating-linear-gradient(45deg,#7d1f2b 0 5px,#5a1420 5px 10px)}
+.card.side{transform:rotate(90deg);margin:-15px 15px}
+.card b{display:block;font-size:8px}
+.g{display:grid;grid-template-columns:1fr 1fr 1fr;font-size:6px}
+.card.big{width:112px;height:172px;font-size:11px;padding:5px}.card.big b{font-size:13px}.card.big .g{font-size:10px;margin-top:5px}
+.d{width:22px;height:22px;border-radius:4px;background:#000;color:#fff;border:1px solid #999;display:inline-block;font:700 14px/20px system-ui;padding:0;text-align:center}
+.d.w{background:#fff;color:#000}
+.mini{width:24px;height:15px;border-radius:2px}
+#deck{position:absolute;left:197px;top:357px}
+#center{position:absolute;left:0;top:178px;width:450px;display:flex;justify-content:center}
+#msg{position:absolute;left:96px;width:258px;top:490px;text-align:center;font-size:13px}
+#msg button{margin-top:8px}
+#ov{position:absolute;inset:0;background:#171020f7;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:20px;text-align:center;z-index:5}
+#ov[hidden]{display:none}
+#center .card{transform:scale(.8);transform-origin:top}.pick{cursor:pointer}.sel{outline:4px solid #6fe0c2}
+h1{font:700 32px Georgia,serif;color:#d8a83c}
+body{background:#10251f}#st{background:radial-gradient(circle,#24604d,#10251f 75%)}
+button{min-height:36px;font-size:13px;box-shadow:0 3px 0 #0006}button:active{transform:translateY(2px);box-shadow:none}
+button.alt{background:#2f4a42}button.on{background:#ffd867;color:#22140a}
+.seat{background:#0d1c18cc;border-color:#3d665a}.seat.act{border-color:#ffd867;box-shadow:0 0 12px #ffd867}.seat.tg{border-color:#ff5d4d;box-shadow:0 0 16px #ff5d4d}
+.hp i{border-radius:3px}#msg{background:#0d1c18;border-radius:12px;padding:8px}#msg:empty{display:none}
+#ov{background:#0d1c18fa;gap:12px;padding:12px}
+.card.xl{width:128px;height:196px;font-size:12px;padding:6px}.card.xl b{font-size:14px}.card.xl .g{font-size:10px;margin-top:6px;gap:4px 0}
+.cube{display:inline-block;width:var(--s);height:var(--s);flex:none}
+.cube i{display:block;width:100%;height:100%;position:relative;transform-style:preserve-3d;transform:rotateX(-24deg) rotateY(-28deg) var(--r)}
+.cube b{position:absolute;inset:0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:10%;border-radius:18%;background:#26262c;border:1px solid #777;transform:var(--f) translateZ(calc(var(--s)/2));backface-visibility:hidden}
+.cube s{border-radius:50%;margin:8%;background:#fff}.cube.w b{background:#f7f2e6;border-color:#aaa}.cube.w s{background:#111}
+.spin i{animation:spin .5s ease-out}@keyframes spin{from{transform:rotateX(336deg) rotateY(332deg) var(--r)}}
+@media(prefers-reduced-motion:reduce){.spin i{animation:none}}
+.die{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 8px;border-radius:12px;border:2px solid #3d665a;width:132px}.die.sel{outline:0;border-color:#ffd867;background:#ffd86722}
+.die .v{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.die .v button{width:34px;padding:0}
+#zoom{position:absolute;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:6}#zoom[hidden]{display:none}#zoom .card{transform:scale(1.8)}
+.seat{width:140px;height:152px;padding:4px}.die{width:132px}
+.pq{position:absolute;left:-2px;right:-2px;top:38px;z-index:3;padding:5px 0;background:#0a0505;border:3px solid #d8101f;color:#ff2535;font:900 20px Georgia,serif;font-style:normal;text-shadow:2px 2px 0 #000;transform:rotate(-9deg);box-shadow:0 0 16px #d8101f;pointer-events:none}.seat.dead{opacity:1}.seat.dead>:not(.pq){opacity:.3}
+#center{top:195px}#center .card{transform:none}#deck{top:395px}#msg{left:150px;width:150px;top:494px;font-size:12px}
+.gioi{position:absolute;left:4px;right:4px;top:100px;z-index:2;padding:2px 0;border-radius:6px;background:#000d;border:1px solid #fff9;color:#fff;font:700 14px Georgia,serif;font-style:normal;pointer-events:none;animation:hien .6s ease-out}
+.pj{position:absolute;left:-6px;right:-6px;top:34px;z-index:4;padding:5px 0;border-radius:14px;background:radial-gradient(ellipse,#fffffff2,#ffffffb0 60%,#ffffff30);color:#000;font:900 19px Georgia,serif;font-style:normal;text-shadow:0 0 6px #fff,0 0 12px #fff;box-shadow:0 0 22px 6px #fff8;pointer-events:none}.pj s{display:block;text-decoration:none;font-size:14px;letter-spacing:4px;text-shadow:none}
+.pj.zoomin{animation:phong 1.1s ease-out}@keyframes phong{0%{transform:scale(.2);opacity:0}55%{transform:scale(1.5);opacity:1}100%{transform:scale(1)}}@keyframes hien{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.gioi,.pj.zoomin{animation:none}}
+button{min-height:50px;font-size:17px;padding:10px 18px;border-radius:10px}
+#ov{justify-content:safe center;overflow-y:auto;background:linear-gradient(#0d1c18cc,#0d1c18cc),var(--bg,linear-gradient(#0000,#0000)) center/cover,#0d1c18}
+#ov>button{min-width:260px}.die .v button{min-height:38px;width:36px}.die{width:140px}
+#st{background:var(--bg,linear-gradient(#0000,#0000)) center/cover,radial-gradient(circle,#24604d,#10251f 75%)}
+.card{position:relative}.card{isolation:isolate}.bgart{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;border-radius:3px;background:#2a2036;pointer-events:none}
+.tag{position:relative;border-radius:4px;padding:0 4px;font-weight:700;color:#111}
+#tools{position:absolute;left:6px;right:6px;bottom:6px;display:flex;justify-content:space-between;pointer-events:none;z-index:4}#tools button{pointer-events:auto;font-size:14px;padding:8px 10px}
+#ov:not([hidden])~#tools{display:none}
+#lib{position:absolute;inset:0;z-index:7;background:#0d1c18;display:flex;flex-direction:column;gap:8px;padding:10px}#lib[hidden]{display:none}
+#lib input{font:16px system-ui;padding:10px;border-radius:8px;border:0}#lib .chip{min-height:40px;padding:6px 10px;font-size:14px;color:#111}
+#grid{flex:1;overflow-y:auto;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-content:flex-start;padding:6px}
+#zoom{z-index:9;background:#000e}.view{width:400px;max-height:780px;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:10px}
+.pic{position:relative;width:260px;height:360px;flex:none;border:4px solid;border-radius:14px;background:#2a2036;display:flex;align-items:center;justify-content:center;font:700 24px Georgia,serif;text-align:center}
+.full{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:10px}
+.info{width:100%;background:#000;color:#fff;border:1px solid #666;border-radius:12px;padding:12px;font-size:15px;text-align:center}
+.tb{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:8px 0}.tb span{border:2px solid;border-radius:8px;padding:4px}.tb strong{display:block}.info small{color:#aaa}
+html,body{overflow:hidden;overscroll-behavior:none}#fit{flex:none;box-shadow:0 0 0 2px #3d665a}
+#st{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.pk{width:100%;height:100%;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px}.pk>b{font-size:14px}
+.hand{flex-wrap:nowrap}.see{display:block;width:128px;min-height:40px;font-size:14px;padding:4px;margin-top:6px}
+.seg{display:flex;gap:4px}.seg button{width:100px;padding:8px}
+.pk .die{width:190px;gap:5px;padding:8px;cursor:pointer;font-size:14px}.pk .die .v{gap:6px}.pk .die .v button{width:52px;min-height:44px;padding:0}
+.pk .go{width:100%;min-height:58px;font-size:20px;flex:none}
+#msg button{width:100%;padding:8px 4px}
+#adm{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px}.it{border:1px solid #3d665a;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;flex:none}
+.it small{color:#9fc7ba;overflow-wrap:anywhere}.pick-file{display:block;background:#d8a83c;color:#22140a;font-weight:700;border-radius:10px;padding:12px;text-align:center;cursor:pointer;font-size:14px}.pick-file input{display:none}
+#lib .it button{min-height:42px;font-size:14px}
+</style></head><body>
+<div id="fit"><div id="st"><div id="seats"></div><div id="center"></div><div id="deck" class="card back"></div><div id="msg"></div><div id="ov"></div><div id="tools"><button class="alt" onclick="library()">📖 Kho bài</button><button id="snd" class="alt" onclick="toggleSound()">🔊 Bật</button></div><div id="lib" hidden></div><div id="zoom" hidden onclick="if(event.target==this)this.hidden=true"></div></div></div>
+<script>
+const F=["Thần","Nhân","Quái","Vật","Ma","Quỷ"];
+const COL=["#f2c230","#f28c28","#3faf4a","#9b59d0","#35c8e8","#e0342f"];
+const C=[
+["Xí ngầu đen",p=>p.d[0].c=="b"],["Xí ngầu trắng",p=>p.d[0].c=="w"],
+["Số chẵn",p=>p.d[0].v%2==0],["Số lẻ",p=>p.d[0].v%2==1],
+["Số cao (4–6)",p=>p.d[0].v>=4],["Số thấp (1–3)",p=>p.d[0].v<=3],
+["Bài úp",p=>!p.up],["Bài mở",p=>p.up],
+["Bài ngang",p=>p.side],["Bài dọc",p=>!p.side]];
+const N=["Lục Lang","Đế Thích Thiên Lôi","Kim Đồng","Thư Sinh","Nữ Tướng","Tiều Phu","Chiến Vương","Huyết Đao","La Hầu","Bạch Hổ","Hỏa Hồ","Xà Cơ","Vô Diện","Thực Hồn","Cô Hồn","Ngưu Đầu","Mã Diện","Phán Quan"];
+// mọi phái nhận 1 sát thương, thêm 5 điểm: rải đều 5 phái, dồn 1 chỗ hoặc dồn 2 chỗ (mỗi kiểu 6 lá)
+const EX=[[1,1,1,1,1],[5],[3,2]];
+const CARDS=N.map((n,i)=>{const f=i/3|0,t=i%3,dm=[1,1,1,1,1,1];EX[t].forEach((v,k)=>dm[(f+(t==2?2:1)+k)%6]+=v);return{n,f,dm,c:i%10}});
+CARDS.push(
+{n:"Nghệ Nhân Rối Nước",f:1,c:2,dm:[1,1,1,4,1,3]},
+{n:"Chiến Sĩ Người Máy",f:3,c:6,dm:[2,1,2,2,2,2]},
+{n:"Ông Già Noel",f:1,c:1,dm:[1,1,1,1,1,6]},
+{n:"Quỷ Cẩu Sát Thủ",f:5,c:3,dm:[1,3,3,1,2,1]},
+{n:"Quỷ Dơi Địa Ngục",f:5,c:0,dm:[1,5,1,1,1,2]},
+{n:"Phù Thủy Hắc Ám",f:1,c:0,dm:[1,3,4,1,1,1]},
+{n:"Quái Nhân Sông Nước",f:2,c:8,dm:[1,4,2,2,1,1]},
+{n:"Pháp Tăng Chiêu Hồn",f:1,c:8,dm:[1,1,1,1,5,2]},
+{n:"Huyết Hồn Đao Khách",f:1,c:5,dm:[1,3,1,1,1,4]},
+{n:"Quỷ Điểu Tà Ác",f:5,c:7,dm:[3,3,2,1,1,1]},
+{n:"Thiếu Nữ Hoa Sen",f:1,c:8,dm:[1,1,2,3,3,1]},
+{n:"Phiêu Du Lãng Khách",f:1,c:7,dm:[1,2,3,1,1,3]},
+{n:"Diêm Vương Phán Mệnh",f:4,c:6,dm:[1,1,1,1,6,1]},
+{n:"Triệu Hồn Vong Nữ",f:4,c:1,dm:[1,1,3,1,1,4]},
+{n:"Tà Sư Hồn Phù",f:4,c:9,dm:[1,1,1,1,6,1]},
+{n:"U Hồn Ma Thi",f:4,c:9,dm:[2,3,1,1,3,1]},
+{n:"Ma Ô Thiết Ngục",f:4,c:6,dm:[1,5,1,1,2,1]});
+const slug=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[đĐ]/g,"d").toLowerCase().replace(/[^a-z0-9]+/g,"-");
+const IMG="./assets/anh/",SND="./assets/nhac/";
+/* Tự tìm tệp: 1) tệp tải lên  2) đường dẫn đặt ở Quản trị  3) ./assets/... */
+const EXT={anh:["png","jpg","jpeg","webp"],nhac:["mp3","ogg","wav","m4a"]},UP={},R={};
+let PATHS={};try{PATHS=JSON.parse(localStorage.pqPaths||"{}")}catch(e){}
+const cands=k=>[UP[k],PATHS[k],...EXT[k.split("/")[0]].map(e=>`./assets/${k}.${e}`)].filter(Boolean);
+function nx(el){const u=cands(el.dataset.k)[++el.dataset.n];u?el.src=u:el.remove()}
+const art=(c,k)=>{const key="anh/"+slug(c.n);return`<img class="${k}" data-k="${key}" data-n="0" src="${cands(key)[0].replace(/"/g,"&quot;")}" alt="" onerror="nx(this)">`};
+const $=id=>document.getElementById(id),shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let S,mode,me=0,cur,db=null,ref=null,unsub=null,code="",timer,last="";
+let uid;try{uid=localStorage.uid}catch(e){}
+if(!uid){uid=Math.random().toString(36).slice(2,10);try{localStorage.uid=uid}catch(e){}}
+window.claude?.use("db").then(d=>db=d).catch(()=>{});
+const card=(i,cls="",attr="")=>{const c=CARDS[i];return c?`<div class="card ${cls}" style="border-color:${COL[c.f]}" ${attr}>${art(c,"bgart")}<b>${c.n}</b><span class="tag" style="background:${COL[c.f]}">${F[c.f]}</span><br>Phán: ${C[c.c][0]}<div class="g">${F.map((f,k)=>`<span style="background:${COL[k]}55">${f}<br><strong>${c.dm[k]}</strong></span>`).join("")}</div></div>`:`<div class="card back ${cls}" ${attr}></div>`};
+const PIP=[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+const SIDE={1:"rotateY(0deg)",6:"rotateY(180deg)",3:"rotateY(90deg)",4:"rotateY(-90deg)",2:"rotateX(90deg)",5:"rotateX(-90deg)"};
+const SHOW={1:"rotateY(0deg)",6:"rotateY(-180deg)",3:"rotateY(-90deg)",4:"rotateY(90deg)",2:"rotateX(-90deg)",5:"rotateX(90deg)"};
+const die=(d,s=22,spin)=>`<span class="cube ${d.c=="w"?"w":""} ${spin?"spin":""}" style="--s:${s}px" aria-label="${d.v}"><i style="--r:${SHOW[d.v]}">${[1,2,3,4,5,6].map(v=>`<b style="--f:${SIDE[v]}">${[0,1,2,3,4,5,6,7,8].map(k=>PIP[v-1].includes(k)?"<s></s>":"<u></u>").join("")}</b>`).join("")}</i></span>`;
+const zoom=i=>{const c=CARDS[i],z=$("zoom");z.innerHTML=`<div class="view"><div class="pic" style="border-color:${COL[c.f]}"><span>${c.n}</span>${art(c,"full")}</div><div class="info"><h2>${c.n}</h2><p>Giới: <b style="color:${COL[c.f]}">${F[c.f]}</b><br>Phán: <b>${C[c.c][0]}</b></p><div class="tb">${F.map((f,k)=>`<span style="border-color:${COL[k]}">${f}<strong>${c.dm[k]} st</strong></span>`).join("")}</div><small>Ảnh: ${IMG+slug(c.n)}.png<br>Âm đánh: ${SND+slug(c.n)}.mp3</small></div><button onclick="$('zoom').hidden=true">Đóng</button></div>`;z.hidden=false};
+let loc=-1,q="";
+function library(){const L=$("lib");L.hidden=false;L.innerHTML=`<div class="row"><h2>Kho bài (${CARDS.length})</h2><button onclick="$('lib').hidden=true">Đóng</button></div><input placeholder="Tìm tên lá bài" value="${q.replace(/"/g,"&quot;")}" oninput="q=this.value;list()"><div class="row">${["Tất cả",...F].map((f,k)=>`<button class="chip" style="background:${k?COL[k-1]:"#eee"};${loc==k-1?"outline:3px solid #fff":""}" onclick="loc=${k-1};library()">${f}</button>`).join("")}</div><div id="grid"></div>`;list()}
+function list(){$("grid").innerHTML=CARDS.map((c,i)=>(loc<0||c.f==loc)&&slug(c.n).includes(slug(q))?card(i,"xl pick",`onclick="zoom(${i})"`):"").join("")||"<p>Không có lá nào khớp. Thử tên khác hoặc chọn Tất cả.</p>"}
+/* Âm thanh */
+const bg=new Audio(),ct=new Audio();bg.loop=ct.loop=true;bg.volume=.5;
+let mute=false,lastHit="",ac;
+function music(){const live=S&&S.phase!="lobby"&&S.phase!="over"?S.P.filter(p=>p.hp>0):[];
+const hot=live.length==2&&live.some(p=>p.hp<=3),want=mute?null:hot?ct:bg;[bg,ct].forEach(a=>{if(a!=want)a.pause()});if(want&&want.getAttribute("src")&&want.paused)want.play().catch(()=>{})}
+function beep(){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type="sawtooth";o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(40,t+.35);g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.4)}catch(e){}}
+function sfx(){const h=S.hit,k=h?[S.center,h.i,h.x,S.P[h.i].hp].join():"";if(k&&k!=lastHit&&!mute){const u=R["nhac/"+slug(CARDS[S.center].n)]||R["nhac/tan-cong"];u?new Audio(u).play().catch(beep):beep()}lastHit=k}
+function toggleSound(){mute=!mute;$("snd").textContent=mute?"🔇 Tắt":"🔊 Bật";music()}
+addEventListener("pointerdown",()=>music());
+const ids=()=>shuf(CARDS.map((_,i)=>i)),rnd=n=>Math.random()*n|0;
+const draw=()=>{if(!S.deck.length){S.deck=shuf(S.disc);S.disc=[]}return S.deck.pop()};
+const targets=()=>S.P.map((p,i)=>i).filter(i=>{const p=S.P[i];return i!=S.judge&&p.hp>0&&p.put&&C[CARDS[S.center].c][1](p.put)});
+const actor=()=>S.phase=="put"?S.q[0]:S.judge;
+const name=i=>mode!="local"&&i==me?"Bạn":S.P[i].bot?"Máy "+i:"Người "+(i+1);
+const over=(h,extra="")=>{$("ov").hidden=false;$("ov").innerHTML=h+extra};
+const home='<button class="alt" onclick="menu()">Về menu</button>';
+
+function menu(){clearTimeout(timer);if(unsub)unsub();unsub=ref=null;S=null;last="";music();
+over(`<h1>Phán Quyết<br>Sinh Tử</h1><p>Chọn chế độ chơi.</p><button onclick="count('solo')">Đấu với máy</button><button onclick="online()">Chơi online</button><button class="alt" onclick="count('local')">Chung một máy</button><button class="alt" onclick="library()">Kho bài</button><button class="alt" onclick="admin()">Quản trị tệp</button>`)}
+function count(m){over(`<p>Tổng số người chơi${m=="solo"?" (gồm bạn và máy)":""}</p><div class="row">${[2,3,4,5,6].map(n=>`<button onclick="start('${m}',${n})">${n}</button>`).join("")}</div>`,home)}
+function start(m,n){ct.currentTime=0;mode=m;me=0;newGame([...Array(n)].map((_,i)=>({bot:m=="solo"&&i>0})));commit()}
+function newGame(list){const n=list.length;S={deck:ids(),disc:[],judge:rnd(n),center:null,phase:"start",q:[],hit:null};S.P=list.map(p=>({...p,hp:6,put:null,hand:[draw(),draw()]}))}
+
+function online(){mode="online";if(!db)return over("<p>Chưa kết nối được máy chủ. Hãy mở trang từ liên kết claude.ai khi đã đăng nhập, rồi thử lại sau vài giây.</p>",home);
+over(`<h1>Online</h1><button onclick="room(Math.random().toString(36).slice(2,6).toUpperCase(),true)">Tạo phòng</button><input id="code" maxlength="4" placeholder="Mã phòng" style="font:700 20px system-ui;width:130px;text-align:center;text-transform:uppercase"><button onclick="room($('code').value.trim().toUpperCase())">Vào phòng</button>`,home)}
+const fail=()=>over("<p>Không đọc hoặc ghi được phòng. Kiểm tra mạng và quyền tương tác của bạn với trang này.</p>",home);
+async function room(c,create){if(!/^[A-Z0-9]{2,4}$/.test(c))return;code=c;ref=db.doc("rooms/"+c);
+try{if(create)await ref.set({s:JSON.stringify({phase:"lobby",P:[{uid}]})});
+unsub=ref.onSnapshot(sn=>{if(!sn.exists)return over("<p>Không thấy phòng này.</p>",home);const s=String(sn.data().s);if(s==last)return;last=s;if(s.includes("<"))return fail();S=JSON.parse(s);me=S.P.findIndex(p=>p.uid==uid);update()},fail)}catch(e){fail()}}
+function join(){S.P.push({uid});commit()}
+function deal(){newGame(S.P);commit()}
+function lobby(){over(`<h1>Phòng ${code}</h1><p>Gửi mã này cho bạn bè. Đã vào: ${S.P.length}/6</p>`+(me<0?(S.P.length<6?'<button onclick="join()">Ngồi vào bàn</button>':"<p>Phòng đã đầy.</p>"):me==0?`<button onclick="deal()" ${S.P.length<2?"disabled":""}>Bắt đầu</button>`:"<p>Chờ chủ phòng bắt đầu.</p>"),home)}
+
+function commit(){if(mode=="online"){ref.set({s:JSON.stringify(S)}).catch(fail)}else update()}
+function update(){clearTimeout(timer);music();if(S.hit!==undefined&&S.phase!="lobby")sfx();if(S.phase=="lobby")return lobby();if(mode=="online"&&me<0)return over("<p>Ván đã bắt đầu, hãy tạo phòng khác.</p>",home);
+$("ov").hidden=true;render();const a=actor();
+if(S.phase=="over"){const w=S.P.findIndex(p=>p.hp>0);return void(timer=setTimeout(()=>over(`<h1>${name(w)} thắng!</h1>`,home),1800))}
+if(mode=="solo"&&S.P[a].bot){timer=setTimeout(bot,900);return}
+if(S.phase=="judge"&&(mode=="local"||a==me)){cur={k:null};
+if(mode=="local")over(`<h1>Người ${a+1} 💀</h1><p>Cầm máy và che màn hình.</p><button onclick="pickJ()">Xem bài của tôi</button>`);else pickJ();return}
+if(S.phase=="put"&&(mode=="local"||a==me)){cur={k:null,up:false,side:false,d:["b","w"].map(c=>({c,v:1,on:0}))};
+if(mode=="local")over(`<h1>Người ${a+1}</h1><p>Cầm máy và che màn hình.</p><button onclick="picker()">Xem bài của tôi</button>`);else picker()}}
+function bot(){if(S.phase=="start")return begin();if(S.phase=="judge")return attack(rnd(3));if(S.phase=="reveal")return reveal();if(S.phase=="end")return next();
+if(S.phase=="aim"){const t=targets();return t.length?hit(t[rnd(t.length)]):next()}
+const d=shuf(["b","w"]).slice(0,1).map(c=>({c,v:1+rnd(6)}));place(rnd(3),!rnd(2),!rnd(2),d)}
+
+function render(){const n=S.P.length,base=mode=="local"?actor():me;
+const LL=[4,450],LT=[4,170],TC=[155,6],RT=[306,170],RL=[306,450];
+const XY=[[155,640],...{2:[TC],3:[LT,RT],4:[LL,TC,RL],5:[LL,LT,RT,RL],6:[LL,LT,TC,RT,RL]}[n]];
+const mine=mode=="local"||actor()==me,aim=S.phase=="aim"&&mine?targets():[];
+$("seats").innerHTML=S.P.map((p,i)=>{const [x,y]=XY[(i-base+n)%n],q=p.put,tg=aim.includes(i);
+return`<div class="seat ${tg?"tg":""} ${S.phase!="over"&&i==actor()?"act":""} ${p.hp<=0?"dead":""}" style="left:${x}px;top:${y}px" ${tg?`onclick="hit(${i})"`:""}>${S.hit&&S.hit.i==i?'<em class="pq">PHÁN QUYẾT</em>':""}${q&&["aim","end","over"].includes(S.phase)?`<em class="gioi" style="background:${COL[CARDS[q.card].f]};color:#111">${F[CARDS[q.card].f]} Giới</em>`:""}${i==S.judge&&["aim","end","over"].includes(S.phase)?`<em class="pj ${S.phase=="aim"?"zoomin":""}"><s>💀💀💀💀💀</s>PHÁN QUYẾT<s>💀💀💀💀💀</s></em>`:""}<b>${name(i)}${i==S.judge?" 💀":""}</b><div class="hp">${[0,1,2,3,4,5].map(k=>`<i class="${k<p.hp?"f":""}"></i>`).join("")}</div><div class="row" style="height:90px;gap:4px">${q?card(q.up?q.card:null,q.side?"side":"",q.up&&!tg?`onclick="zoom(${q.card})"`:"")+q.d.map(d=>die(d,18)).join(""):""}</div><div class="row">${p.hand.map(()=>'<div class="card back mini"></div>').join("")}<span>${p.hp} máu</span></div></div>`}).join("");
+$("center").innerHTML=S.center===null?"":card(["judge","put","reveal"].includes(S.phase)?null:S.center,["judge","put","reveal"].includes(S.phase)?"":"big",["judge","put","reveal"].includes(S.phase)?"":`onclick="zoom(${S.center})"`);
+const b=(t,f)=>mine?`<br><button onclick="${f}()">${t}</button>`:"";
+const h=S.hit,note=h?`${name(h.i)} thuộc giới ${F[h.f]}, mất ${h.x} máu.`:"",j=name(S.judge);
+$("msg").innerHTML=S.phase=="start"?`${j} giữ quyền phán quyết.${b("Rút 1 lá","begin")}`:S.phase=="judge"?`${j} đang chọn lá tấn công.`:S.phase=="put"?`Đang chờ ${name(S.q[0])} đặt bài.`:S.phase=="reveal"?"Mọi người đã đặt bài."+b("Lật lá phán xét","reveal"):S.phase=="aim"?(targets().length?(mine?"Chạm một ghế viền đỏ để tấn công.":`${j} đang chọn mục tiêu.`):"Không ai đúng điều kiện."+b("Qua lượt","next")):S.phase=="end"?note+b("Lượt tiếp","next"):""}
+
+function begin(){S.P[S.judge].hand.push(draw());S.phase="judge";commit()}
+function pickJ(){over(`<b>Bạn giữ token 💀<br>Chọn 1 trong 3 lá để tấn công</b><div class="row">${S.P[S.judge].hand.map((c,k)=>card(c,"xl pick "+(cur.k===k?"sel":""),`onclick="cur.k=${k};pickJ()"`)).join("")}</div><button style="width:300px" onclick="attack(cur.k)" ${cur.k===null?"disabled":""}>Úp lá tấn công</button>`)}
+function attack(k){$("ov").hidden=true;S.center=S.P[S.judge].hand.splice(k,1)[0];S.q=[];const n=S.P.length;for(let k=1;k<n;k++){const i=(S.judge+k)%n;if(S.P[i].hp>0)S.q.push(i)}S.phase="put";S.P[S.q[0]].hand.push(draw());commit()}
+function place(k,up,side,d){const p=S.P[S.q.shift()];p.put={card:p.hand.splice(k,1)[0],up,side,d};if(S.q.length)S.P[S.q[0]].hand.push(draw());else S.phase="reveal";commit()}
+function picker(){const h=S.P[S.q[0]].hand,n=cur.d.filter(d=>d.on).length;
+const seg=(key,x,y)=>`<div class="seg">${[[false,x],[true,y]].map(([v,t])=>`<button class="${cur[key]===v?"on":"alt"}" onclick="cur.${key}=${v};cur.spin=-1;picker()">${t}</button>`).join("")}</div>`;
+over(`<div class="pk"><b>1. Chọn một lá (bấm 🔍 để xem rõ)</b><div class="row hand">${h.map((c,k)=>`<div>${card(c,"xl pick "+(cur.k===k?"sel":""),`onclick="cur.k=${k};cur.spin=-1;picker()"`)}<button class="alt see" onclick="zoom(${c})">🔍 Xem</button></div>`).join("")}</div>
+<b>2. Thế đặt bài</b><div class="row">${seg("up","Úp","Mở")}${seg("side","Dọc","Ngang")}</div>
+<b>3. Chọn một viên xí ngầu và số</b><div class="row">${cur.d.map((d,k)=>`<div class="die ${d.on?"sel":""}" onclick="if(event.target.tagName!='BUTTON')tog(${k})">${die(d,46,cur.spin===k)}<span>${d.on?"✓ ":""}Viên ${d.c=="w"?"trắng":"đen"}</span><div class="v">${[1,2,3,4,5,6].map(v=>`<button class="${d.on&&d.v==v?"on":"alt"}" onclick="setV(${k},${v})">${v}</button>`).join("")}</div></div>`).join("")}</div>
+<button class="go" onclick="confirmPut()" ${cur.k===null||!n?"disabled":""}>${cur.k===null?"Hãy chọn một lá":!n?"Hãy chọn xí ngầu":"Đặt bài"}</button></div>`)}
+function setV(k,v){cur.d.forEach((d,i)=>d.on=i==k);cur.d[k].v=v;cur.spin=k;picker()}
+function tog(k){cur.d.forEach((d,i)=>d.on=i==k);cur.spin=-1;picker()}
+function confirmPut(){$("ov").hidden=true;place(cur.k,cur.up,cur.side,cur.d.filter(d=>d.on).map(({c,v})=>({c,v})))}
+function reveal(){S.phase="aim";S.hit=null;commit()}
+function hit(i){const p=S.P[i],f=CARDS[p.put.card].f,x=CARDS[S.center].dm[f];p.put.up=true;p.hp=Math.max(0,p.hp-x);S.hit={i,f,x};S.phase=S.P.filter(p=>p.hp>0).length<2?"over":"end";commit()}
+function next(){S.P.forEach(p=>{if(p.put){S.disc.push(p.put.card);p.put=null}});S.disc.push(S.center);S.center=null;S.hit=null;do S.judge=(S.judge+1)%S.P.length;while(S.P[S.judge].hp<=0);S.phase="start";commit()}
+function fit(){const s=Math.min(document.body.clientWidth/450,document.body.clientHeight/800);$("st").style.transform=`scale(${s})`;$("fit").style.width=450*s+"px";$("fit").style.height=800*s+"px"}
+/* Quản trị tệp */
+const ITEMS=[["anh/nen","Ảnh nền"],["nhac/nen","Nhạc nền"],["nhac/cao-trao","Nhạc cao trào"],["nhac/tan-cong","Âm tấn công chung"],...CARDS.flatMap(c=>[["anh/"+slug(c.n),"Ảnh: "+c.n],["nhac/"+slug(c.n),"Âm đánh: "+c.n]])];
+const probe=(k,u)=>new Promise(ok=>{const m=k[0]=="a"?new Image():new Audio(),done=v=>{clearTimeout(t);ok(v)},t=setTimeout(done,4000,false);m[k[0]=="a"?"onload":"onloadedmetadata"]=()=>done(true);m.onerror=()=>done(false);m.src=u});
+async function resolve(k){let f=null;for(const u of cands(k))if(await probe(k,u)){f=u;break}R[k]=f;
+const el={"nhac/nen":bg,"nhac/cao-trao":ct}[k];if(el){el.pause();f?el.src=f:el.removeAttribute("src");music()}
+if(k=="anh/nen")f?$("st").parentNode.style.setProperty("--bg",`url("${new URL(f,location.href).href}")`):$("st").parentNode.style.removeProperty("--bg")}
+const idb=new Promise((ok,no)=>{const r=indexedDB.open("pq-tep",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>ok(r.result);r.onerror=no});
+const tx=(mode,fn)=>idb.then(d=>new Promise((ok,no)=>{const t=d.transaction("f",mode),r=fn(t.objectStore("f"));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=no}));
+function setUp(k,blob){if(UP[k])URL.revokeObjectURL(UP[k]);blob?UP[k]=URL.createObjectURL(blob):delete UP[k]}
+let note="",test;
+async function upload(k,file){if(!file)return;setUp(k,file);try{await tx("readwrite",o=>o.put(file,k));note="Đã lưu tệp."}catch(e){note="Trình duyệt không lưu được tệp, tệp chỉ dùng đến khi tải lại trang."}await resolve(k);if(R[k]!=UP[k])note="Tệp này không mở được. Hãy thử tệp mp3 hoặc png khác.";admin()}
+async function bulk(files){let ok=0;const miss=[];for(const f of files){const t=f.type.startsWith("image")?"anh/":"nhac/",k=t+slug(f.name.replace(/\.[^.]+$/,""));if(ITEMS.some(x=>x[0]==k)){await upload(k,f);ok++}else miss.push(f.name)}note=`Đã nhận ${ok} tệp.`+(miss.length?` Không khớp tên: ${miss.join(", ")}`:"");admin()}
+async function removeUp(k){setUp(k);try{await tx("readwrite",o=>o.delete(k))}catch(e){}await resolve(k);note="Đã xóa tệp tải lên.";admin()}
+async function setPath(k,v){v=v.trim();v?PATHS[k]=v:delete PATHS[k];try{localStorage.pqPaths=JSON.stringify(PATHS)}catch(e){}await resolve(k);note=v&&R[k]!=v&&!UP[k]?"Không mở được đường dẫn này.":"Đã lưu đường dẫn.";admin()}
+function preview(k){if(test)test.pause();if(!R[k])return;if(k[0]=="a"){$("zoom").innerHTML=`<div class="view"><img style="max-width:100%;max-height:640px"><button onclick="$('zoom').hidden=true">Đóng</button></div>`;$("zoom").querySelector("img").src=R[k];$("zoom").hidden=false}else{test=new Audio(R[k]);test.play().catch(()=>{})}}
+function admin(){const L=$("lib"),old=$("adm")?.scrollTop||0,esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");L.hidden=false;
+L.innerHTML=`<div class="row"><h2>Quản trị tệp</h2><button onclick="if(test)test.pause();$('lib').hidden=true">Đóng</button></div><label class="pick-file">Tải nhiều tệp (tự ghép theo tên)<input type="file" multiple accept="image/*,audio/*" onchange="bulk([...this.files])"></label><small>${esc(note)}</small><div id="adm">${ITEMS.map(([k,t])=>`<div class="it"><b>${t}</b><small>${UP[k]?"Đang dùng tệp tải lên":!R[k]?"Chưa tìm thấy tệp":R[k]==PATHS[k]?"Đang dùng đường dẫn riêng":"Đang dùng "+R[k]}</small><input value="${esc(PATHS[k]||"")}" placeholder="./assets/${k}.${EXT[k.split("/")[0]][0]}" onchange="setPath('${k}',this.value)"><div class="row"><label class="pick-file">Tải tệp<input type="file" accept="${k[0]=="a"?"image":"audio"}/*" onchange="upload('${k}',this.files[0])"></label><button class="alt" onclick="preview('${k}')" ${R[k]?"":"disabled"}>${k[0]=="a"?"Xem":"Nghe"}</button><button class="alt" onclick="removeUp('${k}')" ${UP[k]?"":"disabled"}>Xóa tệp</button></div></div>`).join("")}</div>`;$("adm").scrollTop=old}
+(async()=>{try{const keys=await tx("readonly",o=>o.getAllKeys());for(const k of keys)setUp(k,await tx("readonly",o=>o.get(k)))}catch(e){}for(const [k] of ITEMS)if(k[0]=="n"||k=="anh/nen")await resolve(k);
+for(const [k] of ITEMS)if(k.startsWith("anh/")&&k!="anh/nen")await resolve(k)})();
+onresize=fit;window.visualViewport?.addEventListener("resize",fit);fit();menu();
+</script></body></html>
